@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from typing import Optional
 import uuid
-from api.session_store import get_session, delete_session
+from api.session_store import get_session, delete_session, generation_lock
 
 router = APIRouter()
 
@@ -19,7 +19,8 @@ class ChatResponse(BaseModel):
 def chat(req: ChatRequest):
     sid = req.session_id or str(uuid.uuid4())
     bot = get_session(sid)
-    reply = bot.chat(req.message)
+    with generation_lock:
+        reply = bot.chat(req.message)
     return ChatResponse(
         session_id=sid,
         reply=reply,

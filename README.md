@@ -137,6 +137,18 @@ Redis (channels layer, port 6379)
 
 Every message goes: browser → Django WebSocket consumer → FastAPI `/chat` → LLM → back through WebSocket to browser.
 
+The model is loaded once, on the first request, and shared by all sessions. Each session keeps its own memory. Replies are generated one at a time, so simultaneous messages wait their turn.
+
+---
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -t .
+```
+
+The tests use a fake LLM, so the model file, Redis and Django are not needed.
+
 ---
 
 ## Common Issues
